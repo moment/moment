@@ -420,6 +420,14 @@ test('calendar all else', function (assert) {
     );
 });
 
+test('start of week', function (assert) {
+    assert.equal(
+        moment([2021, 4, 30]).startOf('week').format('YYYY-MM-DD'),
+        '2021-05-24',
+        'Sunday belongs to the week starting the previous Monday'
+    );
+});
+
 test('weeks year starting sunday formatted', function (assert) {
     assert.equal(
         moment([2012, 0, 1]).format('w ww wo'),
@@ -428,8 +436,8 @@ test('weeks year starting sunday formatted', function (assert) {
     );
     assert.equal(
         moment([2012, 0, 2]).format('w ww wo'),
-        '1 01 1st',
-        'Jan  2 2012 should be week 1'
+        '2 02 2nd',
+        'Jan  2 2012 should be week 2'
     );
     assert.equal(
         moment([2012, 0, 8]).format('w ww wo'),
@@ -438,8 +446,8 @@ test('weeks year starting sunday formatted', function (assert) {
     );
     assert.equal(
         moment([2012, 0, 9]).format('w ww wo'),
-        '2 02 2nd',
-        'Jan  9 2012 should be week 2'
+        '3 03 3rd',
+        'Jan  9 2012 should be week 3'
     );
     assert.equal(
         moment([2012, 0, 15]).format('w ww wo'),
@@ -457,8 +465,8 @@ test('Weekdays sort by locale', function (assert) {
     );
     assert.deepEqual(
         moment().localeData('en-au').weekdays(true),
-        'Sunday_Monday_Tuesday_Wednesday_Thursday_Friday_Saturday'.split('_'),
-        'locale-sorted weekdays start on Sunday'
+        'Monday_Tuesday_Wednesday_Thursday_Friday_Saturday_Sunday'.split('_'),
+        'locale-sorted weekdays start on Monday'
     );
     assert.deepEqual(
         moment().localeData('en-au').weekdaysShort(),
@@ -467,8 +475,8 @@ test('Weekdays sort by locale', function (assert) {
     );
     assert.deepEqual(
         moment().localeData('en-au').weekdaysShort(true),
-        'Sun_Mon_Tue_Wed_Thu_Fri_Sat'.split('_'),
-        'locale-sorted weekdaysShort start on Sunday'
+        'Mon_Tue_Wed_Thu_Fri_Sat_Sun'.split('_'),
+        'locale-sorted weekdaysShort start on Monday'
     );
     assert.deepEqual(
         moment().localeData('en-au').weekdaysMin(),
@@ -477,7 +485,7 @@ test('Weekdays sort by locale', function (assert) {
     );
     assert.deepEqual(
         moment().localeData('en-au').weekdaysMin(true),
-        'Su_Mo_Tu_We_Th_Fr_Sa'.split('_'),
-        'locale-sorted weekdaysMin start on Sunday'
+        'Mo_Tu_We_Th_Fr_Sa_Su'.split('_'),
+        'locale-sorted weekdaysMin start on Monday'
     );
 });
