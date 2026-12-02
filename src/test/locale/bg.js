@@ -460,3 +460,17 @@ test('weeks year starting sunday formatted', function (assert) {
         'Jan  9 2012 should be week 3'
     );
 });
+
+test('longDateFormat', function (assert) {
+    assert.equal(
+        moment.localeData().longDateFormat('L'),
+        'DD.MM.YYYY',
+        'L zero-pads the day'
+    );
+    assert.equal(moment([2011, 1, 3]).format('L'), '03.02.2011', '3 Feb 2011');
+    assert.equal(
+        moment([2011, 1, 13]).format('L'),
+        '13.02.2011',
+        '13 Feb 2011'
+    );
+});
