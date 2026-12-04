@@ -1173,6 +1173,30 @@ test('parsing RFC 2822', function (assert) {
     });
 });
 
+test('parsing RFC 2822 rejects out-of-range numeric zones', function (assert) {
+    // Same range as the Z/ZZ tokens (#6446): minutes <= 59 and the total
+    // within +14:00 / -12:00. Zones outside that range are invalid.
+    var invalidZones = ['+2500', '+1461', '-1300', '+9999', '-1261'],
+        validZones = ['+1400', '-1200', '+0000', '-0000', '+0530'],
+        i,
+        m;
+
+    for (i = 0; i < invalidZones.length; i++) {
+        m = moment('Mon, 01 Jan 2024 00:00:00 ' + invalidZones[i]);
+        assert.ok(!m.isValid(), invalidZones[i] + ' is invalid');
+        assert.equal(
+            m.parsingFlags().invalidOffset,
+            invalidZones[i],
+            invalidZones[i] + ' - invalidOffset parsingFlag'
+        );
+    }
+
+    for (i = 0; i < validZones.length; i++) {
+        m = moment('Mon, 01 Jan 2024 00:00:00 ' + validZones[i]);
+        assert.ok(m.isValid(), validZones[i] + ' is valid');
+    }
+});
+
 test('non RFC 2822 strings', function (assert) {
     var testCases = {
         'RFC2822 datetime with all options but invalid day delimiter':
