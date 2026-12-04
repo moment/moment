@@ -182,10 +182,20 @@ function calculateOffset(obsOffset, militaryOffset, numOffset) {
         // the only allowed military tz is Z
         return 0;
     } else {
+        // Validate the numeric zone the same way offsetFromString does
+        // for the Z/ZZ tokens (#6446): minutes must be <= 59 and the
+        // total must be within +14:00 / -12:00. Out-of-range zones are
+        // invalid instead of being silently accepted.
         var hm = parseInt(numOffset, 10),
-            m = hm % 100,
-            h = (hm - m) / 100;
-        return h * 60 + m;
+            sign = hm < 0 ? -1 : 1,
+            absHm = Math.abs(hm),
+            m = absHm % 100,
+            h = (absHm - m) / 100,
+            minutes = h * 60 + m;
+        if (m > 59 || minutes > (sign > 0 ? 14 * 60 : 12 * 60)) {
+            return null;
+        }
+        return sign * minutes;
     }
 }
 
@@ -208,9 +218,14 @@ export function configFromRFC2822(config) {
 
         config._a = parsedArray;
         config._tzm = calculateOffset(match[8], match[9], match[10]);
+        if (config._tzm === null) {
+            getParsingFlags(config).invalidOffset = match[10];
+        }
 
         config._d = createUTCDate.apply(null, config._a);
-        config._d.setUTCMinutes(config._d.getUTCMinutes() - config._tzm);
+        if (config._tzm !== null) {
+            config._d.setUTCMinutes(config._d.getUTCMinutes() - config._tzm);
+        }
 
         getParsingFlags(config).rfc2822 = true;
     } else {
