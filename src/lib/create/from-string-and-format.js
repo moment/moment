@@ -1,6 +1,6 @@
 import { configFromISO, configFromRFC2822 } from './from-string';
 import { configFromArray } from './from-array';
-import { getParseRegexForToken } from '../parse/regex';
+import { matchParseToken } from '../parse/regex';
 import { addTimeToArrayFromToken } from '../parse/token';
 import {
     expandFormat,
@@ -38,7 +38,7 @@ export function configFromStringAndFormat(config) {
         parsedInput,
         tokens,
         token,
-        skipped,
+        parsedInputIndex,
         stringLength = string.length,
         totalParsedInputLength = 0,
         era,
@@ -49,16 +49,15 @@ export function configFromStringAndFormat(config) {
     tokenLen = tokens.length;
     for (i = 0; i < tokenLen; i++) {
         token = tokens[i];
-        parsedInput = (string.match(getParseRegexForToken(token, config)) ||
-            [])[0];
+        parsedInput = matchParseToken(token, config, string);
         if (parsedInput) {
-            skipped = string.substr(0, string.indexOf(parsedInput));
-            if (skipped.length > 0) {
-                getParsingFlags(config).unusedInput.push(skipped);
+            parsedInputIndex = string.indexOf(parsedInput);
+            if (parsedInputIndex > 0) {
+                getParsingFlags(config).unusedInput.push(
+                    string.slice(0, parsedInputIndex)
+                );
             }
-            string = string.slice(
-                string.indexOf(parsedInput) + parsedInput.length
-            );
+            string = string.slice(parsedInputIndex + parsedInput.length);
             totalParsedInputLength += parsedInput.length;
         }
         // don't parse if it's not a known token

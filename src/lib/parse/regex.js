@@ -57,28 +57,32 @@ export function addRegexToken(token, regex, strictRegex) {
           };
 }
 
-export function getParseRegexForToken(token, config) {
+export function matchParseToken(token, config, string) {
+    var literal;
     if (!hasOwnProp(regexes, token)) {
-        return new RegExp(unescapeFormat(token));
+        literal = unescapeFormat(token);
+        return string.indexOf(literal) === -1 ? undefined : literal;
     }
 
-    return regexes[token](config._strict, config._locale);
+    return (string.match(regexes[token](config._strict, config._locale)) ||
+        [])[0];
+}
+
+function unescapeFormat(s) {
+    if (s.length === 1 && s !== '\\') {
+        return s;
+    }
+    return s
+        .replace('\\', '')
+        .replace(
+            /\\(\[)|\\(\])|\[([^\]\[]*)\]|\\(.)/g,
+            function (matched, p1, p2, p3, p4) {
+                return p1 || p2 || p3 || p4;
+            }
+        );
 }
 
 // Code from http://stackoverflow.com/questions/3561493/is-there-a-regexp-escape-function-in-javascript
-function unescapeFormat(s) {
-    return regexEscape(
-        s
-            .replace('\\', '')
-            .replace(
-                /\\(\[)|\\(\])|\[([^\]\[]*)\]|\\(.)/g,
-                function (matched, p1, p2, p3, p4) {
-                    return p1 || p2 || p3 || p4;
-                }
-            )
-    );
-}
-
 export function regexEscape(s) {
     return s.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
 }
