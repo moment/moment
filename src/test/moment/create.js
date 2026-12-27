@@ -5,6 +5,18 @@ import moment from '../../moment';
 
 module('create');
 
+test('literal separators in formatted input', function (assert) {
+    var format = 'YYYY[.+]MM\\MDD',
+        loose = moment('2024x.+03M15', format),
+        strict = moment('2024x03M15', format, true);
+
+    assert.ok(moment('2024.+03M15', format, true).isValid());
+    assert.equal(loose.format('YYYY-MM-DD'), '2024-03-15');
+    assert.deepEqual(loose.parsingFlags().unusedInput, ['x']);
+    assert.equal(strict.isValid(), false);
+    assert.deepEqual(strict.parsingFlags().unusedTokens, ['[.+]']);
+});
+
 test('array', function (assert) {
     assert.ok(moment([2010]).toDate() instanceof Date, '[2010]');
     assert.ok(moment([2010, 1]).toDate() instanceof Date, '[2010, 1]');
