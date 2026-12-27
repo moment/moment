@@ -222,8 +222,12 @@ function dayOfYearFromWeekInfo(config, currentDate) {
 
         weekYear = defaults(w.gg, config._a[YEAR], curWeek.year);
 
-        // Default to current week.
-        week = defaults(w.w, curWeek.week);
+        // Default to current week, but never past the last week of the
+        // parsed week-year.
+        week = defaults(
+            w.w,
+            Math.min(curWeek.week, weeksInYear(weekYear, dow, doy))
+        );
 
         if (w.d != null) {
             // weekday -- low day numbers are considered next week

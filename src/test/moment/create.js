@@ -2918,3 +2918,25 @@ test('k, kk', function (assert) {
         }
     }
 });
+
+test('parsing a week-year without a week in week 53', function (assert) {
+    var oldNow = moment.now;
+    // Monday 25 December 2028 is in week 53 for the default locale.
+    moment.now = function () {
+        return Date.UTC(2028, 11, 25, 12);
+    };
+    try {
+        assert.equal(
+            moment('2025', 'gggg').format('YYYY-MM-DD'),
+            '2025-12-21',
+            'week-year without a week clamps to the last week of that year'
+        );
+        assert.equal(
+            moment('2025 Monday', 'YYYY dddd').format('YYYY-MM-DD'),
+            '2025-12-22',
+            'year and weekday without a week clamps to the last week of that year'
+        );
+    } finally {
+        moment.now = oldNow;
+    }
+});
