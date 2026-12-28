@@ -7,6 +7,7 @@ export function as(units) {
     }
     var days,
         months,
+        weeks,
         milliseconds = this._milliseconds;
 
     units = normalizeUnits(units);
@@ -27,7 +28,17 @@ export function as(units) {
         days = this._days + Math.round(monthsToDays(this._months));
         switch (units) {
             case 'week':
-                return days / 7 + milliseconds / 6048e5;
+                // Convert pure milliseconds directly to preserve exactness,
+                // and divide mixed day/millisecond durations as one value
+                // unless adding the parts overflows. When it does, scale each
+                // part separately so finite large durations stay finite.
+                if (days === 0) {
+                    return milliseconds / 6048e5;
+                }
+                weeks = days + milliseconds / 864e5;
+                return isFinite(weeks)
+                    ? weeks / 7
+                    : days / 7 + milliseconds / 6048e5;
             case 'day':
                 return days + milliseconds / 864e5;
             case 'hour':
