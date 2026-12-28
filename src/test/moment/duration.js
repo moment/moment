@@ -1889,7 +1889,34 @@ test('as weeks for very large durations', function (assert) {
     // finite for the whole representable range.
     var huge = moment.duration(1e301, 'days');
     assert.ok(isFinite(huge.asWeeks()), 'asWeeks() of 1e301 days is finite');
-    assert.ok(isFinite(huge.as('weeks')), 'as("weeks") of 1e301 days is finite');
+    assert.ok(
+        isFinite(huge.as('weeks')),
+        'as("weeks") of 1e301 days is finite'
+    );
+});
+
+test('as weeks for pure milliseconds and maximum mixed durations', function (assert) {
+    var pure = moment.duration(60480000),
+        huge = moment.duration({ days: Number.MAX_VALUE, ms: 1e308 }),
+        negativeHuge = moment.duration({
+            days: -Number.MAX_VALUE,
+            ms: -1e308,
+        });
+
+    assert.equal(pure.asWeeks(), 0.1, 'asWeeks() of pure milliseconds');
+    assert.equal(pure.as('weeks'), 0.1, 'as("weeks") of pure milliseconds');
+    assert.ok(
+        isFinite(huge.asWeeks()),
+        'asWeeks() stays finite when the day and millisecond sum overflows'
+    );
+    assert.ok(
+        isFinite(huge.as('weeks')),
+        'as("weeks") stays finite when the sum overflows'
+    );
+    assert.ok(
+        isFinite(negativeHuge.asWeeks()),
+        'asWeeks() stays finite for negative overflow'
+    );
 });
 
 test('minutes getter for floating point hours', function (assert) {
