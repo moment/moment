@@ -490,3 +490,17 @@ test('weeks year starting sunday formatted', function (assert) {
         'Jan 15 2012 should be week 2'
     );
 });
+
+test('parse long date', function (assert) {
+    for (var i = 0; i < 12; i++) {
+        var m = moment([2024, i, 15]);
+        var s = m.locale('fi').format('LL');
+        var parsed = moment(s, 'LL', 'fi', true);
+        assert.ok(parsed.isValid(), s + ' should parse');
+        assert.equal(parsed.month(), i, s + ' month');
+        assert.equal(parsed.date(), 15, s + ' day');
+    }
+    var m2 = moment([2024, 9, 15, 14, 25]).locale('fi');
+    var s2 = m2.format('LLLL');
+    assert.ok(moment(s2, 'LLLL', 'fi', true).isValid(), s2 + ' should parse');
+});
