@@ -65,6 +65,24 @@ function verbalNumber(number, isFuture) {
         : number;
 }
 
+var monthsParse = [
+        /^tammi/i,
+        /^helmi/i,
+        /^maalis/i,
+        /^huhti/i,
+        /^touko/i,
+        /^kesä/i,
+        /^heinä/i,
+        /^elo/i,
+        /^syys/i,
+        /^loka/i,
+        /^marras/i,
+        /^joulu/i,
+    ];
+var monthsRegex = /^(tammikuu|helmikuu|maaliskuu|huhtikuu|toukokuu|kesäkuu|heinäkuu|elokuu|syyskuu|lokakuu|marraskuu|joulukuu|tammi|helmi|maalis|huhti|touko|kesä|heinä|elo|syys|loka|marras|joulu)/i;
+var monthsStrictRegex = /^(tammikuu|helmikuu|maaliskuu|huhtikuu|toukokuu|kesäkuu|heinäkuu|elokuu|syyskuu|lokakuu|marraskuu|joulukuu)/i;
+var monthsShortStrictRegex = /^(tammi|helmi|maalis|huhti|touko|kesä|heinä|elo|syys|loka|marras|joulu)/i;
+
 export default moment.defineLocale('fi', {
     months: 'tammikuu_helmikuu_maaliskuu_huhtikuu_toukokuu_kesäkuu_heinäkuu_elokuu_syyskuu_lokakuu_marraskuu_joulukuu'.split(
         '_'
@@ -73,6 +91,13 @@ export default moment.defineLocale('fi', {
         'tammi_helmi_maalis_huhti_touko_kesä_heinä_elo_syys_loka_marras_joulu'.split(
             '_'
         ),
+    monthsParse: monthsParse,
+    longMonthsParse: monthsParse,
+    shortMonthsParse: monthsParse,
+    monthsRegex: monthsRegex,
+    monthsShortRegex: monthsRegex,
+    monthsStrictRegex: monthsStrictRegex,
+    monthsShortStrictRegex: monthsShortStrictRegex,
     weekdays:
         'sunnuntai_maanantai_tiistai_keskiviikko_torstai_perjantai_lauantai'.split(
             '_'
