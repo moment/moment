@@ -371,6 +371,25 @@ test('from', function (assert) {
     );
 });
 
+test('numeric seconds', function (assert) {
+    var thresholds = { ss: 0 };
+    assert.equal(
+        moment.localeData().relativeTime(1.5, true, 'ss', true),
+        '1.5 seconds'
+    );
+    assert.equal(moment.duration(1, 's').humanize(thresholds), '1 second');
+    assert.equal(moment.duration(2, 's').humanize(thresholds), '2 seconds');
+    assert.equal(
+        moment.duration(1, 's').humanize(true, thresholds),
+        'in 1 second'
+    );
+    assert.equal(
+        moment.duration(-1, 's').humanize(true, thresholds),
+        '1 second ago'
+    );
+    assert.equal(moment.duration(1, 's').humanize(), 'a few seconds');
+});
+
 test('suffix', function (assert) {
     assert.equal(moment(30000).from(0), 'in a few seconds', 'prefix');
     assert.equal(moment(0).from(30000), 'a few seconds ago', 'suffix');

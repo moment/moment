@@ -64,7 +64,9 @@ export default moment.defineLocale('fr', {
         future: 'dans %s',
         past: 'il y a %s',
         s: 'quelques secondes',
-        ss: '%d secondes',
+        ss: function (number) {
+            return number + (number < 2 ? ' seconde' : ' secondes');
+        },
         m: 'une minute',
         mm: '%d minutes',
         h: 'une heure',

@@ -21,6 +21,11 @@ getSetGlobalLocale('en', {
             abbr: 'BC',
         },
     ],
+    relativeTime: {
+        ss: function (number) {
+            return number + (number === 1 ? ' second' : ' seconds');
+        },
+    },
     dayOfMonthOrdinalParse: /\d{1,2}(th|st|nd|rd)/,
     ordinal: function (number) {
         var b = number % 10,
