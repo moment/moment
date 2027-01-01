@@ -65,6 +65,93 @@ test('milliseconds instantiation with string', function (assert) {
     );
 });
 
+test('fractional components are truncated without changing totals', function (assert) {
+    var d = moment.duration(1.23);
+    assert.equal(d.milliseconds(), 1, 'positive fractional milliseconds');
+    assert.equal(d.asMilliseconds(), 1.23, 'fractional total is preserved');
+
+    ['ms', 'millisecond', 'milliseconds'].forEach(function (units) {
+        [1.23, '1.23', -1.23, '-1.23', -0.23].forEach(function (input) {
+            d = moment.duration(input, units);
+            assert.equal(
+                d.milliseconds(),
+                input < 0 ? Math.ceil(input) : Math.floor(input),
+                units + ' component for ' + input
+            );
+            assert.equal(
+                d.get(units),
+                d.milliseconds(),
+                units + ' generic getter for ' + input
+            );
+            assert.equal(
+                d.asMilliseconds(),
+                +input,
+                units + ' total for ' + input
+            );
+        });
+    });
+
+    d = moment.duration('PT1.2345S');
+    assert.equal(d.seconds(), 1, 'ISO seconds');
+    assert.equal(d.milliseconds(), 234, 'ISO fractional milliseconds');
+    assert.equal(d.asSeconds(), 1.2345, 'ISO fractional total');
+    d = moment.duration('-PT1.2345S');
+    assert.equal(d.seconds(), -1, 'negative ISO seconds');
+    assert.equal(d.milliseconds(), -234, 'negative ISO milliseconds');
+    assert.equal(d.asSeconds(), -1.2345, 'negative ISO fractional total');
+
+    d = moment.duration(1.5, 'seconds');
+    assert.equal(d.seconds(), 1, 'fractional seconds');
+    assert.equal(d.milliseconds(), 500, 'lower-unit precision is preserved');
+    assert.equal(d.asSeconds(), 1.5, 'fractional seconds total');
+
+    [1.5, -1.5].forEach(function (input) {
+        d = moment.duration(input, 'days');
+        assert.equal(d.days(), input < 0 ? -1 : 1, 'fractional days');
+        assert.equal(d.asDays(), input, 'fractional days total');
+    });
+    [2.75, -2.75].forEach(function (input) {
+        d = moment.duration(input, 'months');
+        assert.equal(d.months(), input < 0 ? -2 : 2, 'fractional months');
+        assert.equal(d.asMonths(), input, 'fractional months total');
+    });
+
+    d = moment.duration(1.23);
+    d = d.clone().add(1, 'ms').subtract(0.5, 'ms');
+    assert.equal(d.milliseconds(), 1, 'component after clone/add/subtract');
+    assert.equal(d.asMilliseconds(), 1.73, 'total after clone/add/subtract');
+});
+
+test('all fractional input units produce integer components', function (assert) {
+    [
+        'years',
+        'quarters',
+        'weeks',
+        'days',
+        'hours',
+        'minutes',
+        'seconds',
+        'milliseconds',
+    ].forEach(function (units) {
+        var d = moment.duration(1.2345, units);
+        [
+            'years',
+            'months',
+            'days',
+            'hours',
+            'minutes',
+            'seconds',
+            'milliseconds',
+        ].forEach(function (component) {
+            assert.equal(
+                d[component]() % 1,
+                0,
+                units + ' produces an integer ' + component + ' component'
+            );
+        });
+    });
+});
+
 test('undefined instantiation', function (assert) {
     assert.equal(moment.duration(undefined).milliseconds(), 0, 'milliseconds');
     assert.equal(moment.duration(undefined).isValid(), true, '_isValid');
